@@ -331,8 +331,23 @@ def solve(**kwargs):
                 # minimize (lb, penalty)
                 candidates.sort(key=lambda x: (x[2], x[4], x[0]))
 
-            best_r, best_t, _, _, _, _, _ = candidates[0]
-            runway_histories[best_r].append((plane_idx, best_t))
+            best_r, best_t, _, _, _, _ = candidates[0]
+
+            # Maintain sorted runway timeline (insertion) to keep histories
+            # ordered by time even if best_t is not monotone.
+            hist = runway_histories[best_r]
+            if not hist or best_t >= hist[-1][1]:
+                hist.append((plane_idx, best_t))
+            else:
+                lo, hi = 0, len(hist)
+                while lo < hi:
+                    mid = (lo + hi) // 2
+                    if hist[mid][1] <= best_t:
+                        lo = mid + 1
+                    else:
+                        hi = mid
+                hist.insert(lo, (plane_idx, best_t))
+
             schedule[plane_idx + 1] = {"landing_time": best_t, "runway": best_r + 1}
 
         return schedule
