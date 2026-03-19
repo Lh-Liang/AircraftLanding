@@ -307,7 +307,9 @@ def solve(**kwargs):
                 slack = latest - lb  # remaining feasible window width on this runway
                 # Store both actual penalty at chosen t and the best-achievable
                 # penalty on this runway (at t_star) for runway comparisons.
-                candidates.append((r, t, lb, slack, penalty(plane, t), pen_star, t_star))
+                # Candidate tuple includes the runway, chosen landing time, and
+                # some helper values used for runway comparisons.
+                candidates.append((r, t, lb, slack, penalty(plane, t), pen_star))
 
             if not candidates:
                 return None
